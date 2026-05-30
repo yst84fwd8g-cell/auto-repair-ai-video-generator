@@ -11,29 +11,17 @@
 
 ## 配置接口域名
 
-真机预览或上线发布时，微信小程序不能直接请求 `localhost`。请先把 Next.js 项目部署到线上，然后修改：
+真机预览或上线发布时，微信小程序不能直接请求 `localhost`。当前已经配置为 Vercel 线上域名：
 
 ```js
 // config/index.js
-const API_BASE_URL = "https://你的线上域名";
-```
-
-当前为了开发者工具和同一 Wi-Fi 手机真机调试，已经临时配置为：
-
-```js
-const API_BASE_URL = "http://192.168.1.4:3010";
-```
-
-例如：
-
-```js
-const API_BASE_URL = "https://ai-auto.example.com";
+const API_BASE_URL = "https://auto-repair-ai-video-generator.vercel.app";
 ```
 
 小程序会请求：
 
 ```txt
-POST https://你的线上域名/api/generate
+POST https://auto-repair-ai-video-generator.vercel.app/api/generate
 ```
 
 ## 微信后台配置
@@ -43,7 +31,7 @@ POST https://你的线上域名/api/generate
 - 开发管理
 - 开发设置
 - 服务器域名
-- request 合法域名：填写你的 HTTPS 线上域名
+- request 合法域名：填写 `https://auto-repair-ai-video-generator.vercel.app`
 
 ## 页面功能
 

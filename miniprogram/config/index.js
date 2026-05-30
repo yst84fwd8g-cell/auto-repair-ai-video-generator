@@ -1,6 +1,5 @@
-// 当前已配置成本机局域网地址，方便微信开发者工具和同一 Wi-Fi 下的手机真机调试。
-// 上线发布时请改成 HTTPS 线上域名，例如：https://ai-auto.example.com
-const API_BASE_URL = "http://192.168.1.4:3010";
+// 小程序线上接口域名。请确保已在微信公众平台配置 request 合法域名。
+const API_BASE_URL = "https://auto-repair-ai-video-generator.vercel.app";
 const REQUEST_TIMEOUT = 60000;
 const IS_LOCAL_DEV_API = API_BASE_URL.includes("127.0.0.1") || API_BASE_URL.includes("localhost");
 

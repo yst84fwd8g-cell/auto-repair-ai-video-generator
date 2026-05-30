@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, ReactNode, useMemo, useRef, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 type VideoStyle = "专业讲解" | "汽修老板" | "强情绪" | "避坑提醒";
 
@@ -8,6 +8,30 @@ const styles: VideoStyle[] = ["专业讲解", "汽修老板", "强情绪", "避�
 
 type GenerateResponse = {
   script?: string;
+  error?: string;
+  quota?: UserQuota;
+};
+
+type UserQuota = {
+  phone: string;
+  date: string;
+  limit: number;
+  used: number;
+  remaining: number;
+};
+
+type SessionUser = {
+  phone: string;
+};
+
+type SessionResponse = {
+  user: SessionUser | null;
+  quota: UserQuota | null;
+};
+
+type RequestCodeResponse = {
+  message?: string;
+  devCode?: string;
   error?: string;
 };
 
@@ -20,12 +44,108 @@ export default function Home() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [copyText, setCopyText] = useState("复制");
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [quota, setQuota] = useState<UserQuota | null>(null);
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [devCode, setDevCode] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [isSendingCode, setIsSendingCode] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const requestId = useRef(0);
   const copyTimer = useRef<number | null>(null);
 
   const canGenerate = useMemo(() => {
-    return Boolean(carModel.trim() && symptom.trim());
-  }, [carModel, symptom]);
+    return Boolean(user && carModel.trim() && symptom.trim() && quota?.remaining !== 0);
+  }, [carModel, quota?.remaining, symptom, user]);
+
+  useEffect(() => {
+    refreshSession();
+  }, []);
+
+  async function refreshSession() {
+    const response = await fetch("/api/auth/me", {
+      cache: "no-store",
+    });
+    const data = (await response.json()) as SessionResponse;
+
+    setUser(data.user);
+    setQuota(data.quota);
+  }
+
+  async function handleRequestCode() {
+    const trimmedPhone = phone.trim();
+
+    setIsSendingCode(true);
+    setLoginError("");
+    setDevCode("");
+
+    try {
+      const response = await fetch("/api/auth/request-code", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ phone: trimmedPhone }),
+      });
+      const data = (await response.json()) as RequestCodeResponse;
+
+      if (!response.ok) {
+        setLoginError(data.error || "验证码生成失败，请稍后重试。");
+        return;
+      }
+
+      setDevCode(data.devCode || "");
+      setCode(data.devCode || "");
+    } catch {
+      setLoginError("请求失败，请检查网络连接。");
+    } finally {
+      setIsSendingCode(false);
+    }
+  }
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsLoggingIn(true);
+    setLoginError("");
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          phone: phone.trim(),
+          code: code.trim(),
+        }),
+      });
+      const data = (await response.json()) as SessionResponse & { error?: string };
+
+      if (!response.ok || !data.user) {
+        setLoginError(data.error || "登录失败，请重新获取验证码。");
+        return;
+      }
+
+      setUser(data.user);
+      setQuota(data.quota);
+      setPhone("");
+      setCode("");
+      setDevCode("");
+    } catch {
+      setLoginError("登录失败，请检查网络连接。");
+    } finally {
+      setIsLoggingIn(false);
+    }
+  }
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    setQuota(null);
+    setResult("");
+    setError("");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,6 +187,9 @@ export default function Home() {
       }
 
       setResult(data.script);
+      if (data.quota) {
+        setQuota(data.quota);
+      }
     } catch {
       if (requestId.current === currentRequestId) {
         setError("请求失败，请检查网络连接后重试。");
@@ -120,6 +243,34 @@ export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden px-4 py-6 text-ink sm:px-6 lg:px-8">
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8">
+        <div className="flex items-center justify-between gap-3 rounded-full border border-white/80 bg-white/70 px-4 py-3 shadow-[0_18px_60px_rgba(20,23,31,0.07)] backdrop-blur-xl">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-ink">
+              {user ? `手机号 ${maskPhone(user.phone)}` : "请先登录后生成文案"}
+            </p>
+            <p className="text-xs text-steel">
+              {quota ? `今日剩余 ${quota.remaining}/${quota.limit} 次` : "每天免费 20 次"}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href="/admin"
+              className="rounded-full bg-[#f5f5f7] px-4 py-2 text-sm font-semibold text-ink transition hover:bg-[#eceef2]"
+            >
+              后台统计
+            </a>
+            {user ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white"
+              >
+                退出
+              </button>
+            ) : null}
+          </div>
+        </div>
+
         <div className="mx-auto max-w-3xl pt-8 text-center sm:pt-14">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-steel">
             Auto Repair AI
@@ -190,7 +341,7 @@ export default function Home() {
                 disabled={!canGenerate || isLoading}
                 className="h-14 w-full rounded-2xl bg-ink px-6 text-base font-semibold text-white shadow-[0_12px_30px_rgba(20,23,31,0.18)] transition hover:-translate-y-0.5 hover:bg-black disabled:cursor-not-allowed disabled:translate-y-0 disabled:bg-steel/35 disabled:shadow-none"
               >
-                {isLoading ? "生成中..." : "生成文案"}
+                {isLoading ? "生成中..." : user ? "生成文案" : "登录后生成"}
               </button>
 
               <button
@@ -242,7 +393,109 @@ export default function Home() {
           </section>
         </div>
       </section>
+      {!user ? (
+        <LoginPanel
+          phone={phone}
+          code={code}
+          devCode={devCode}
+          loginError={loginError}
+          isSendingCode={isSendingCode}
+          isLoggingIn={isLoggingIn}
+          onPhoneChange={setPhone}
+          onCodeChange={setCode}
+          onRequestCode={handleRequestCode}
+          onLogin={handleLogin}
+        />
+      ) : null}
     </main>
+  );
+}
+
+function LoginPanel({
+  phone,
+  code,
+  devCode,
+  loginError,
+  isSendingCode,
+  isLoggingIn,
+  onPhoneChange,
+  onCodeChange,
+  onRequestCode,
+  onLogin,
+}: {
+  phone: string;
+  code: string;
+  devCode: string;
+  loginError: string;
+  isSendingCode: boolean;
+  isLoggingIn: boolean;
+  onPhoneChange: (value: string) => void;
+  onCodeChange: (value: string) => void;
+  onRequestCode: () => void;
+  onLogin: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-20 flex items-end bg-black/25 px-4 pb-4 backdrop-blur-sm sm:items-center sm:justify-center sm:pb-0">
+      <form
+        onSubmit={onLogin}
+        className="w-full rounded-[28px] border border-white/80 bg-white p-5 shadow-[0_24px_90px_rgba(20,23,31,0.22)] sm:max-w-md sm:p-7"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          Login
+        </p>
+        <h2 className="mt-3 text-2xl font-semibold text-ink">手机号登录</h2>
+        <p className="mt-2 text-sm leading-6 text-steel">
+          每个手机号每天免费生成 20 次。当前验证码为本地模拟，方便先跑通系统。
+        </p>
+
+        <div className="mt-5 space-y-4">
+          <input
+            value={phone}
+            onChange={(event) => onPhoneChange(event.target.value)}
+            placeholder="请输入手机号"
+            inputMode="tel"
+            className="h-14 w-full rounded-2xl border border-transparent bg-[#f5f5f7] px-5 text-base text-ink outline-none transition placeholder:text-steel/55 focus:border-ink/10 focus:bg-white focus:ring-4 focus:ring-ink/5"
+          />
+          <div className="grid grid-cols-[1fr_auto] gap-3">
+            <input
+              value={code}
+              onChange={(event) => onCodeChange(event.target.value)}
+              placeholder="验证码"
+              inputMode="numeric"
+              className="h-14 min-w-0 rounded-2xl border border-transparent bg-[#f5f5f7] px-5 text-base text-ink outline-none transition placeholder:text-steel/55 focus:border-ink/10 focus:bg-white focus:ring-4 focus:ring-ink/5"
+            />
+            <button
+              type="button"
+              onClick={onRequestCode}
+              disabled={isSendingCode}
+              className="h-14 rounded-2xl bg-[#f5f5f7] px-4 text-sm font-semibold text-ink transition hover:bg-[#eceef2] disabled:text-steel"
+            >
+              {isSendingCode ? "发送中" : "获取验证码"}
+            </button>
+          </div>
+        </div>
+
+        {devCode ? (
+          <p className="mt-3 rounded-2xl bg-accent/10 px-4 py-3 text-sm font-semibold text-accent">
+            本地验证码：{devCode}
+          </p>
+        ) : null}
+
+        {loginError ? (
+          <p className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
+            {loginError}
+          </p>
+        ) : null}
+
+        <button
+          type="submit"
+          disabled={isLoggingIn}
+          className="mt-5 h-14 w-full rounded-2xl bg-ink px-6 text-base font-semibold text-white shadow-[0_12px_30px_rgba(20,23,31,0.18)] transition hover:bg-black disabled:bg-steel/35"
+        >
+          {isLoggingIn ? "登录中..." : "登录并开始使用"}
+        </button>
+      </form>
+    </div>
   );
 }
 
@@ -304,6 +557,14 @@ function copyWithFallback(text: string) {
   textarea.select();
   document.execCommand("copy");
   document.body.removeChild(textarea);
+}
+
+function maskPhone(phone: string) {
+  if (phone.length !== 11) {
+    return phone;
+  }
+
+  return `${phone.slice(0, 3)}****${phone.slice(7)}`;
 }
 
 function Field({

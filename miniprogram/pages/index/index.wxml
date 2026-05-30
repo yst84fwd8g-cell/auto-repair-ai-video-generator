@@ -5,6 +5,45 @@
     <view class="subtitle">输入车辆信息，生成能直接照着说的汽修短视频口播稿。</view>
   </view>
 
+  <view wx:if="{{!user}}" class="panel login-panel">
+    <view class="login-title">手机号登录</view>
+    <view class="login-subtitle">每个手机号每天免费生成 20 次。当前验证码为本地模拟。</view>
+    <input
+      class="input login-input"
+      value="{{phone}}"
+      type="number"
+      placeholder="请输入手机号"
+      placeholder-class="placeholder"
+      bindinput="onPhoneInput"
+    />
+    <view class="code-row">
+      <input
+        class="input code-input"
+        value="{{code}}"
+        type="number"
+        placeholder="验证码"
+        placeholder-class="placeholder"
+        bindinput="onCodeInput"
+      />
+      <button class="code-button" loading="{{isSendingCode}}" bindtap="requestCode">
+        {{isSendingCode ? '发送中' : '获取验证码'}}
+      </button>
+    </view>
+    <view wx:if="{{devCode}}" class="dev-code">本地验证码：{{devCode}}</view>
+    <view wx:if="{{loginError}}" class="login-error">{{loginError}}</view>
+    <button class="primary-button login-button" loading="{{isLoggingIn}}" bindtap="login">
+      {{isLoggingIn ? '登录中...' : '登录并开始使用'}}
+    </button>
+  </view>
+
+  <view wx:else class="quota-bar">
+    <view>
+      <view class="quota-title">已登录 {{user.phone}}</view>
+      <view class="quota-subtitle">今日剩余 {{quota.remaining}}/{{quota.limit}} 次</view>
+    </view>
+    <button class="logout-button" bindtap="logout">退出</button>
+  </view>
+
   <view class="panel form-panel">
     <view class="field">
       <view class="label">车型</view>
@@ -56,7 +95,7 @@
         disabled="{{!canGenerate || isLoading}}"
         bindtap="generateScript"
       >
-        {{isLoading ? '生成中...' : '生成文案'}}
+        {{isLoading ? '生成中...' : (user ? '生成文案' : '登录后生成')}}
       </button>
 
       <button class="secondary-button" bindtap="clearAll">清空</button>

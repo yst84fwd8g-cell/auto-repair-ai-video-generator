@@ -1,6 +1,6 @@
 {
   "appid": "wxc8ac6798bcc24392",
-  "projectname": "auto-repair-ai-video-generator",
+  "projectname": "AI汽修短视频生成器",
   "compileType": "miniprogram",
   "miniprogramRoot": "./",
   "setting": {

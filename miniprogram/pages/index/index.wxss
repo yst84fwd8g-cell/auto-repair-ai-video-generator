@@ -39,7 +39,109 @@
 }
 
 .form-panel {
+  margin-top: 28rpx;
   padding: 32rpx;
+}
+
+.login-panel {
+  padding: 32rpx;
+}
+
+.login-title {
+  color: #14171f;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.login-subtitle {
+  margin-top: 12rpx;
+  color: #6c7480;
+  font-size: 26rpx;
+  line-height: 1.7;
+}
+
+.login-input {
+  margin-top: 28rpx;
+}
+
+.code-row {
+  display: grid;
+  grid-template-columns: 1fr 220rpx;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.code-input {
+  min-width: 0;
+}
+
+.code-button {
+  min-height: 96rpx;
+  border-radius: 12rpx;
+  background: #f7f8fa;
+  color: #14171f;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 96rpx;
+}
+
+.login-button {
+  margin-top: 24rpx;
+}
+
+.dev-code,
+.login-error {
+  margin-top: 18rpx;
+  border-radius: 12rpx;
+  padding: 18rpx 22rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.dev-code {
+  background: rgba(217, 77, 43, 0.1);
+  color: #d94d2b;
+  font-weight: 700;
+}
+
+.login-error {
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+}
+
+.quota-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  border: 1rpx solid #e6e8ec;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.86);
+  padding: 20rpx 22rpx 20rpx 28rpx;
+  box-shadow: 0 20rpx 70rpx rgba(20, 23, 31, 0.07);
+}
+
+.quota-title {
+  color: #14171f;
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.quota-subtitle {
+  margin-top: 6rpx;
+  color: #6c7480;
+  font-size: 24rpx;
+}
+
+.logout-button {
+  min-height: 76rpx;
+  border-radius: 999rpx;
+  background: #14171f;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 76rpx;
+  padding: 0 32rpx;
 }
 
 .field + .field {

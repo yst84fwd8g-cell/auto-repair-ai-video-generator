@@ -1,4 +1,13 @@
-const { API_BASE_URL, IS_LOCAL_DEV_API, generateScript, isApiConfigured } = require("../../utils/api");
+const {
+  API_BASE_URL,
+  IS_LOCAL_DEV_API,
+  generateScript,
+  getMe,
+  isApiConfigured,
+  login,
+  logout,
+  requestCode
+} = require("../../utils/api");
 
 Page({
   data: {
@@ -11,8 +20,117 @@ Page({
     error: "",
     isLoading: false,
     canGenerate: false,
+    user: null,
+    quota: null,
+    phone: "",
+    code: "",
+    devCode: "",
+    loginError: "",
+    isSendingCode: false,
+    isLoggingIn: false,
     apiBaseUrl: API_BASE_URL,
     isLocalDevApi: IS_LOCAL_DEV_API
+  },
+
+  onLoad() {
+    this.refreshSession();
+  },
+
+  refreshSession() {
+    getMe()
+      .then((data) => {
+        this.setData(
+          {
+            user: data.user || null,
+            quota: data.quota || null
+          },
+          () => this.updateCanGenerate()
+        );
+      })
+      .catch(() => {});
+  },
+
+  onPhoneInput(event) {
+    this.setData({
+      phone: event.detail.value
+    });
+  },
+
+  onCodeInput(event) {
+    this.setData({
+      code: event.detail.value
+    });
+  },
+
+  requestCode() {
+    this.setData({
+      isSendingCode: true,
+      loginError: "",
+      devCode: ""
+    });
+
+    requestCode(this.data.phone.trim())
+      .then((data) => {
+        this.setData({
+          code: data.devCode || "",
+          devCode: data.devCode || ""
+        });
+      })
+      .catch((error) => {
+        this.setData({
+          loginError: error.message || "验证码生成失败。"
+        });
+      })
+      .finally(() => {
+        this.setData({
+          isSendingCode: false
+        });
+      });
+  },
+
+  login() {
+    this.setData({
+      isLoggingIn: true,
+      loginError: ""
+    });
+
+    login(this.data.phone.trim(), this.data.code.trim())
+      .then((data) => {
+        this.setData(
+          {
+            user: data.user || null,
+            quota: data.quota || null,
+            phone: "",
+            code: "",
+            devCode: ""
+          },
+          () => this.updateCanGenerate()
+        );
+      })
+      .catch((error) => {
+        this.setData({
+          loginError: error.message || "登录失败，请重新获取验证码。"
+        });
+      })
+      .finally(() => {
+        this.setData({
+          isLoggingIn: false
+        });
+      });
+  },
+
+  logout() {
+    logout().finally(() => {
+      this.setData(
+        {
+          user: null,
+          quota: null,
+          script: "",
+          error: ""
+        },
+        () => this.updateCanGenerate()
+      );
+    });
   },
 
   onCarModelInput(event) {
@@ -47,7 +165,10 @@ Page({
 
   updateCanGenerate() {
     const canGenerate = Boolean(
-      this.data.carModel.trim() && this.data.symptom.trim()
+      this.data.user &&
+        this.data.carModel.trim() &&
+        this.data.symptom.trim() &&
+        (!this.data.quota || this.data.quota.remaining > 0)
     );
 
     this.setData({
@@ -79,11 +200,13 @@ Page({
         faultCode: this.data.faultCode.trim(),
         style: this.data.styles[this.data.styleIndex]
       })
-      .then((script) => {
+      .then((data) => {
         this.setData({
-          script,
-          error: ""
+          script: data.script || "",
+          error: "",
+          quota: data.quota || this.data.quota
         });
+        this.updateCanGenerate();
       })
       .catch((error) => {
         this.setData({
