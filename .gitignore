@@ -1,6 +1,5 @@
 .next
 node_modules
-.data
 out
 dist
 .env

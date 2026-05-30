@@ -17,7 +17,6 @@
 
 ```env
 DEEPSEEK_API_KEY=你的 DeepSeek API Key
-AUTH_SECRET=一段足够长的随机字符串
 ```
 
 注意：
@@ -28,7 +27,6 @@ AUTH_SECRET=一段足够长的随机字符串
 
 ```txt
 DEEPSEEK_API_KEY
-AUTH_SECRET
 ```
 
 ### API Route
@@ -179,38 +177,7 @@ Value: 你的 DeepSeek API Key
 Environment: Production / Preview / Development
 ```
 
-再配置登录 Cookie 签名密钥：
-
-```txt
-Name: AUTH_SECRET
-Value: 任意一段足够长的随机字符串
-Environment: Production / Preview / Development
-```
-
 建议 Production、Preview 都配置，方便预览环境也能测试。
-
-## 5.1 登录、额度和统计说明
-
-当前项目已包含手机号登录、每日免费 20 次额度和后台统计：
-
-```txt
-/api/auth/request-code
-/api/auth/login
-/api/auth/me
-/api/auth/logout
-/api/admin/stats
-/admin
-```
-
-当前验证码是本地模拟验证码，不会真正发送短信。上线后如果需要真实手机号短信登录，需要接入短信服务商，例如阿里云短信、腾讯云短信或容联云。
-
-当前额度统计在本地会写入：
-
-```txt
-.data/usage.json
-```
-
-Vercel Serverless 环境会临时写入 `/tmp/auto-repair-usage.json`。这可以跑通功能，但不适合作为长期生产数据库。正式商用建议接入 Vercel KV、Upstash Redis、Supabase、Neon 或其他数据库，用来永久保存用户和生成次数。
 
 ## 6. 开始部署
 

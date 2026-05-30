@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { getSessionUser } from "@/app/lib/auth";
-import { canGenerateToday, getUserQuota, recordGeneration } from "@/app/lib/usage-store";
 
 type GenerateRequest = {
   carModel?: string;
@@ -177,27 +175,6 @@ const DEFAULT_INFLUENCER_STYLE: InfluencerStyle = {
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
-
-  if (!user) {
-    return NextResponse.json(
-      { error: "请先使用手机号登录后再生成文案。" },
-      { status: 401 },
-    );
-  }
-
-  if (!(await canGenerateToday(user.phone))) {
-    const quota = await getUserQuota(user.phone);
-
-    return NextResponse.json(
-      {
-        error: "今天的免费生成次数已经用完，明天会自动恢复 20 次。",
-        quota,
-      },
-      { status: 429 },
-    );
-  }
-
   const apiKey = process.env.DEEPSEEK_API_KEY;
 
   if (!apiKey) {
@@ -351,9 +328,7 @@ ${formatRepairCases(repairCases)}
       );
     }
 
-    const quota = await recordGeneration(user.phone);
-
-    return NextResponse.json({ script, quota });
+    return NextResponse.json({ script });
   } catch {
     return NextResponse.json(
       { error: "生成失败，请检查网络或 DeepSeek API 配置后重试。" },
