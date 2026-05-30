@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "AI汽修短视频生成器",
+    "navigationBarBackgroundColor": "#14171F",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F4F5F7"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

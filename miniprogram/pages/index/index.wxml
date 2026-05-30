@@ -1,0 +1,81 @@
+<view class="page">
+  <view class="header">
+    <view class="eyebrow">AUTO REPAIR AI</view>
+    <view class="title">AI汽修短视频生成器</view>
+    <view class="subtitle">输入车辆信息，生成能直接照着说的汽修短视频口播稿。</view>
+  </view>
+
+  <view class="panel form-panel">
+    <view class="field">
+      <view class="label">车型</view>
+      <input
+        class="input"
+        value="{{carModel}}"
+        placeholder="例如：宝马 3系 2020款"
+        placeholder-class="placeholder"
+        bindinput="onCarModelInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="label">故障现象</view>
+      <input
+        class="input"
+        value="{{symptom}}"
+        placeholder="例如：冷车启动抖动、加速无力"
+        placeholder-class="placeholder"
+        bindinput="onSymptomInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="label">故障码</view>
+      <input
+        class="input"
+        value="{{faultCode}}"
+        placeholder="例如：P0301、P0171"
+        placeholder-class="placeholder"
+        bindinput="onFaultCodeInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="label">视频风格</view>
+      <picker mode="selector" range="{{styles}}" value="{{styleIndex}}" bindchange="onStyleChange">
+        <view class="picker">
+          <text>{{styles[styleIndex]}}</text>
+          <text class="picker-arrow">⌄</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="actions">
+      <button
+        class="primary-button"
+        loading="{{isLoading}}"
+        disabled="{{!canGenerate || isLoading}}"
+        bindtap="generateScript"
+      >
+        {{isLoading ? '生成中...' : '生成文案'}}
+      </button>
+
+      <button class="secondary-button" bindtap="clearAll">清空</button>
+    </view>
+  </view>
+
+  <view class="result-panel">
+    <view class="result-header">
+      <view class="result-title">口播文案</view>
+      <view class="style-tag">{{styles[styleIndex]}}</view>
+    </view>
+
+    <scroll-view class="result-box" scroll-y="true">
+      <view wx:if="{{isLoading}}" class="empty-text">正在生成能直接开拍的口播文案...</view>
+      <view wx:elif="{{error}}" class="error-text">{{error}}</view>
+      <text wx:elif="{{script}}" class="script-text" selectable="true">{{script}}</text>
+      <view wx:else class="empty-text">填写车型和故障现象后，点击生成文案，这里会显示可直接照着说的口播稿。</view>
+    </scroll-view>
+
+    <button class="copy-button" disabled="{{!script}}" bindtap="copyScript">复制文案</button>
+  </view>
+</view>

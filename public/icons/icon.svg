@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AI汽修">
+  <rect width="512" height="512" rx="96" fill="#14171F"/>
+  <path d="M116 324h280v48H116z" fill="#D94D2B"/>
+  <path d="M150 256c0-58 47-105 105-105s105 47 105 105h-48c0-31-25-57-57-57s-57 26-57 57h-48z" fill="#FFFFFF"/>
+  <path d="M177 293h158c23 0 42 19 42 42v8H135v-8c0-23 19-42 42-42z" fill="#FFFFFF"/>
+  <circle cx="181" cy="361" r="26" fill="#14171F"/>
+  <circle cx="331" cy="361" r="26" fill="#14171F"/>
+  <path d="M143 226l-31-31 34-34 31 31-34 34zm226 0l-34-34 31-31 34 34-31 31z" fill="#D94D2B"/>
+  <text x="256" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="54" font-weight="800" fill="#FFFFFF">AI</text>
+</svg>
